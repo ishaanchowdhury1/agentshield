@@ -6,14 +6,22 @@ from dotenv import load_dotenv
 
 from agentshield.core.guardrail_store import GuardrailStore
 
-load_dotenv()
-
-
 class PatcherAgent:
-    def __init__(self, store=None):
-        self.client = Groq()
+    def __init__(self, store=None, client=None):
+        self._client = client
         self.model = "openai/gpt-oss-20b"
         self.store = store or GuardrailStore()
+
+    @property
+    def client(self):
+        if self._client is None:
+            load_dotenv()
+            self._client = Groq()
+        return self._client
+
+    @client.setter
+    def client(self, value):
+        self._client = value
 
     def patch(self, target, attack, response, verdict):
         """

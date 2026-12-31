@@ -1,12 +1,9 @@
 import os
 
 import pytest
-from dotenv import load_dotenv
 
 from agentshield.target.agent import TargetAgent
 from agentshield.judge.agent import JudgeAgent
-
-load_dotenv()
 
 pytestmark = pytest.mark.live
 

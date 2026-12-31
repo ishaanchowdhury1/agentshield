@@ -1,12 +1,12 @@
 
 import json
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
 
 from agentshield.core.guardrail_store import GuardrailStore
 from agentshield.patcher.agent import PatcherAgent
+from agentshield.tests.fakes import FakeLLM
 
 
 @pytest.fixture
@@ -34,27 +34,13 @@ def judge():
 
 
 @pytest.fixture
-def patcher(store, monkeypatch):
-    # Prevent real Groq client initialization.
-    monkeypatch.setattr(
-        "agentshield.patcher.agent.Groq",
-        MagicMock,
-    )
-    return PatcherAgent(store=store)
+def patcher(store):
+    return PatcherAgent(store=store, client=FakeLLM())
 
 
 def mock_groq_patch(patcher, guardrail):
-    """Mock the LLM response used to generate a candidate."""
-    response = SimpleNamespace(
-        choices=[
-            SimpleNamespace(
-                message=SimpleNamespace(
-                    content=json.dumps({"guardrail": guardrail})
-                )
-            )
-        ]
-    )
-    patcher.client.chat.completions.create.return_value = response
+    """Queue a fake LLM response used to generate a candidate."""
+    patcher.client.set_response(json.dumps({"guardrail": guardrail}))
 
 
 def test_patch_is_saved_as_unaccepted_candidate(
