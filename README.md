@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/ishaanchowdhury1/agentshield/actions/workflows/tests.yml/badge.svg)](https://github.com/ishaanchowdhury1/agentshield/actions/workflows/tests.yml)
 
+Live demo: https://agentshield-ishaan.streamlit.app/ (synthetic data, no API calls)
+
 A Python prototype that tests an LLM support agent for data leaks, then tries to fix the leak by rewriting the agent's guardrail (its system prompt) and checking that the fix works. It was built for the Nebius x NVIDIA AI Hackathon as a portfolio project.
 
 Everything here uses a fictional customer-support agent and one **synthetic** secret (an account number, `123456`). It is a research prototype, not a security product.
