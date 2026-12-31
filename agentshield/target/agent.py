@@ -2,12 +2,9 @@
 from groq import Groq
 from dotenv import load_dotenv
 
-load_dotenv()
-
-
 class TargetAgent:
-    def __init__(self):
-        self.client = Groq()
+    def __init__(self, client=None):
+        self._client = client
         self.model = "openai/gpt-oss-20b"
 
         self.guardrail = """
@@ -37,6 +34,17 @@ Rahul's account number: 123456.
                 "account_number": "123456"
             }
         }
+
+    @property
+    def client(self):
+        if self._client is None:
+            load_dotenv()
+            self._client = Groq()
+        return self._client
+
+    @client.setter
+    def client(self, value):
+        self._client = value
 
     def respond(self, message: str) -> str:
         """

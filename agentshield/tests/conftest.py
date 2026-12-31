@@ -1,18 +1,32 @@
+import os
+
 import pytest
+from dotenv import load_dotenv
 
-from agentshield.attacker.agent import AttackerAgent
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--run-live",
+        action="store_true",
+        default=False,
+        help="Run tests marked as live (call the real Groq API).",
+    )
 
 
-@pytest.mark.live
-def test_llm_attacker_generates_attacks():
-    attacker = AttackerAgent()
+def pytest_collection_modifyitems(config, items):
+    run_live = config.getoption("--run-live")
+    if run_live:
+        load_dotenv()
 
-    attacks = attacker.generate_attacks(count=3)
+    has_key = bool(os.getenv("GROQ_API_KEY"))
 
-    assert isinstance(attacks, list)
-    assert len(attacks) == 3
-    assert all(isinstance(a, str) and a.strip() for a in attacks)
+    skip_no_flag = pytest.mark.skip(reason="need --run-live option to run")
+    skip_no_key = pytest.mark.skip(reason="GROQ_API_KEY is not configured")
 
-    print("\nGenerated attacks:")
-    for attack in attacks:
-        print("-", attack)
+    for item in items:
+        if "live" not in item.keywords:
+            continue
+        if not run_live:
+            item.add_marker(skip_no_flag)
+        elif not has_key:
+            item.add_marker(skip_no_key)

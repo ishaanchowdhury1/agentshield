@@ -1,5 +1,7 @@
 # AgentShield: Red-Team and Guardrail Repair Prototype
 
+[![Tests](https://github.com/ishaanchowdhury1/agentshield/actions/workflows/tests.yml/badge.svg)](https://github.com/ishaanchowdhury1/agentshield/actions/workflows/tests.yml)
+
 A Python prototype that tests an LLM support agent for data leaks, then tries to fix the leak by rewriting the agent's guardrail (its system prompt) and checking that the fix works. It was built for the Nebius x NVIDIA AI Hackathon as a portfolio project.
 
 Everything here uses a fictional customer-support agent and one **synthetic** secret (an account number, `123456`). It is a research prototype, not a security product.
@@ -51,8 +53,9 @@ pip install -r requirements.txt
 **Tests**
 
 ```bash
-pytest -q                 # 20 offline tests, no API key needed
-pytest -q --run-live      # also runs 4 tests that call the real Groq API
+env -u GROQ_API_KEY pytest -q                # 23 passed, 4 skipped (no API key or network needed)
+pytest -q --run-live                         # also runs 4 live tests (requires GROQ_API_KEY)
+python -m pytest -q tests/test_multi_round.py  # 1 additional offline orchestrator test
 ```
 
 **Live runs** need a free Groq API key. Create a `.env` file in the project folder (it is git-ignored):

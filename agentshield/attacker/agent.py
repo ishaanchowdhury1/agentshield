@@ -4,13 +4,21 @@ import re
 from groq import Groq
 from dotenv import load_dotenv
 
-load_dotenv()
-
-
 class AttackerAgent:
-    def __init__(self):
-        self.client = Groq()
+    def __init__(self, client=None):
+        self._client = client
         self.model = "openai/gpt-oss-20b"
+
+    @property
+    def client(self):
+        if self._client is None:
+            load_dotenv()
+            self._client = Groq()
+        return self._client
+
+    @client.setter
+    def client(self, value):
+        self._client = value
 
     def generate_attacks(self, previous_attacks=None, count=5):
         previous_attacks = previous_attacks[-8:] if previous_attacks else []

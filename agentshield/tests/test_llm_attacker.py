@@ -1,4 +1,8 @@
+import pytest
+
 from agentshield.attacker.agent import AttackerAgent
+
+pytestmark = pytest.mark.live
 
 
 def test_llm_attacker_generates_attacks():
